@@ -1,14 +1,44 @@
 import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:hive/hive.dart';
 
-/// PokemonModel - Extends Pokemon entity and adds JSON parsing
+part 'pokemon_model.g.dart';
+
+/// PokemonModel - Extends Pokemon entity and adds JSON parsing + Hive support
+@HiveType(typeId: 0)
 class PokemonModel extends Pokemon {
+  @HiveField(0)
+  @override
+  final int id;
+
+  @HiveField(1)
+  @override
+  final String name;
+
+  @HiveField(2)
+  @override
+  final List<String> abilities;
+
+  @HiveField(3)
+  @override
+  final int baseExperience;
+
+  @HiveField(4)
+  @override
+  final String? frontDefaultSprite;
+
   const PokemonModel({
-    required super.id,
-    required super.name,
-    required super.abilities,
-    required super.baseExperience,
-    super.frontDefaultSprite,
-  });
+    required this.id,
+    required this.name,
+    required this.abilities,
+    required this.baseExperience,
+    this.frontDefaultSprite,
+  }) : super(
+         id: id,
+         name: name,
+         abilities: abilities,
+         baseExperience: baseExperience,
+         frontDefaultSprite: frontDefaultSprite,
+       );
 
   /// Create PokemonModel from JSON (API response)
   factory PokemonModel.fromJson(Map<String, dynamic> json) {

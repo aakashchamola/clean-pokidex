@@ -18,7 +18,10 @@ class PokemonRepositoryImpl implements PokemonRepository {
   });
 
   @override
-  Future<Either<Failure, List<Pokemon>>> getPokemonList({int limit = 20, int offset = 0}) async {
+  Future<Either<Failure, List<Pokemon>>> getPokemonList({
+    int limit = 20,
+    int offset = 0,
+  }) async {
     try {
       // Try to fetch from remote API
       final remotePokemons = await remoteDataSource.fetchPokemonList(
@@ -60,7 +63,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
     } on ServerException {
       // If remote fails, try cache
       try {
-        final cachedPokemon = await localDataSource.getCachedPokemonDetail(name);
+        final cachedPokemon = await localDataSource.getCachedPokemonDetail(
+          name,
+        );
         return Right(cachedPokemon);
       } on CacheException {
         return Left(ServerFailure());
@@ -81,5 +86,55 @@ class PokemonRepositoryImpl implements PokemonRepository {
       (failure) => Left(failure),
       (pokemon) => Right([pokemon]),
     );
+  }
+
+  // ============ Favorites Operations ============
+
+  @override
+  Future<Either<Failure, void>> addFavorite(int pokemonId) async {
+    try {
+      await localDataSource.addFavorite(pokemonId);
+      return const Right(null);
+    } on CacheException {
+      return Left(CacheFailure());
+    } catch (e) {
+      return Left(CacheFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> removeFavorite(int pokemonId) async {
+    try {
+      await localDataSource.removeFavorite(pokemonId);
+      return const Right(null);
+    } on CacheException {
+      return Left(CacheFailure());
+    } catch (e) {
+      return Left(CacheFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> isFavorite(int pokemonId) async {
+    try {
+      final isFav = await localDataSource.isFavorite(pokemonId);
+      return Right(isFav);
+    } on CacheException {
+      return Left(CacheFailure());
+    } catch (e) {
+      return Left(CacheFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Pokemon>>> getFavorites() async {
+    try {
+      final favorites = await localDataSource.getFavorites();
+      return Right(favorites);
+    } on CacheException {
+      return Left(CacheFailure());
+    } catch (e) {
+      return Left(CacheFailure());
+    }
   }
 }

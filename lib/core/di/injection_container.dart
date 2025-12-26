@@ -1,6 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 
+import '../../features/pokemon/data/models/pokemon_model.dart';
+import '../../features/pokemon/domain/usecases/add_favorite.dart';
+import '../../features/pokemon/domain/usecases/get_favorites.dart';
+import '../../features/pokemon/domain/usecases/is_favorite.dart';
+import '../../features/pokemon/domain/usecases/remove_favorite.dart';
+import '../../features/pokemon/presentation/bloc/favorites/favorites_bloc.dart';
 import '../network/network_client.dart';
 import '../../features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import '../../features/pokemon/data/datasources/pokemon_remote_datasource.dart';
@@ -21,12 +28,23 @@ Future<void> init() async {
   //! Features - Pokemon
   // BLoC
   sl.registerFactory(() => PokemonListBloc(getPokemonList: sl()));
-
   sl.registerFactory(() => PokemonDetailBloc(getPokemonDetail: sl()));
+  sl.registerFactory(
+    () => FavoritesBloc(
+      getFavorites: sl(),
+      addFavorite: sl(),
+      removeFavorite: sl(),
+      isFavorite: sl(),
+    ),
+  );
 
   // Use Cases
   sl.registerLazySingleton(() => GetPokemonList(sl()));
   sl.registerLazySingleton(() => GetPokemonDetail(sl()));
+  sl.registerLazySingleton(() => GetFavorites(sl()));
+  sl.registerLazySingleton(() => AddFavorite(sl()));
+  sl.registerLazySingleton(() => RemoveFavorite(sl()));
+  sl.registerLazySingleton(() => IsFavorite(sl()));
 
   // Repository
   sl.registerLazySingleton<PokemonRepository>(
@@ -39,7 +57,10 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<PokemonLocalDataSource>(
-    () => PokemonLocalDataSourceImpl(),
+    () => PokemonLocalDataSourceImpl(
+      pokemonBox: Hive.box<PokemonModel>('pokemon_cache'),
+      favoritesBox: Hive.box<int>('favorites'),
+    ),
   );
 
   //! Core

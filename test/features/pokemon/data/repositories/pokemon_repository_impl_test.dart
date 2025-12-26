@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:dartz/dartz.dart';
 import 'package:clean_pokidex/core/error/exceptions.dart';
 import 'package:clean_pokidex/core/error/failures.dart';
 import 'package:clean_pokidex/features/pokemon/data/datasources/pokemon_local_datasource.dart';

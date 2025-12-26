@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'network_exception.dart';
 
@@ -44,7 +45,8 @@ class DioNetworkClient implements NetworkClient {
       LogInterceptor(
         requestBody: true,
         responseBody: true,
-        logPrint: (obj) => print(obj), // Use your preferred logger
+        logPrint: (obj) =>
+            debugPrint(obj.toString()), // Use your preferred logger
       ),
     );
   }

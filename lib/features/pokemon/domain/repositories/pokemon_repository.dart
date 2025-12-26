@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:clean_pokidex/core/error/failures.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+
+import '../../../../core/error/failures.dart';
+import '../entities/pokemon.dart';
 
 /// Abstract repository contract
 /// Data layer will implement this
@@ -16,4 +17,10 @@ abstract class PokemonRepository {
 
   /// Search pokemon by name
   Future<Either<Failure, List<Pokemon>>> searchPokemon(String query);
+
+  /// Favorites operations
+  Future<Either<Failure, void>> addFavorite(int pokemonId);
+  Future<Either<Failure, void>> removeFavorite(int pokemonId);
+  Future<Either<Failure, bool>> isFavorite(int pokemonId);
+  Future<Either<Failure, List<Pokemon>>> getFavorites();
 }

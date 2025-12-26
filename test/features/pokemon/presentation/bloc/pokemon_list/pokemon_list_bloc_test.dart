@@ -185,29 +185,17 @@ void main() {
     blocTest<PokemonListBloc, PokemonListState>(
       'should emit [LoadingMore, Loaded] with combined list when loading more successfully',
       build: () {
-        // First call returns initial list, second call returns more
-        when(() => mockGetPokemonList(any())).thenAnswer((invocation) async {
-          final params = invocation.positionalArguments[0] as PokemonListParams;
-          if (params.offset == 0) {
-            return const Right(tPokemonList);
-          } else {
-            return const Right(tMorePokemonList);
-          }
-        });
+        when(
+          () => mockGetPokemonList(any()),
+        ).thenAnswer((_) async => const Right(tMorePokemonList));
         return bloc;
       },
-      act: (bloc) async {
-        // First, load the initial list to set up the offset properly
-        bloc.add(const GetPokemonListEvent());
-        await Future.delayed(const Duration(milliseconds: 100));
-        // Then load more
-        bloc.add(const LoadMorePokemonEvent());
-      },
+      seed: () => const PokemonListLoaded(
+        pokemonList: tPokemonList,
+        hasReachedMax: false, // Changed to false so LoadMore can work
+      ),
+      act: (bloc) => bloc.add(const LoadMorePokemonEvent()),
       expect: () => [
-        // Initial load
-        PokemonListLoading(),
-        const PokemonListLoaded(pokemonList: tPokemonList, hasReachedMax: true),
-        // Load more
         const PokemonListLoadingMore(tPokemonList),
         const PokemonListLoaded(
           pokemonList: [...tPokemonList, ...tMorePokemonList],
@@ -215,13 +203,8 @@ void main() {
         ),
       ],
       verify: (_) {
-        // Should be called twice: once for initial load, once for load more
-        verify(() => mockGetPokemonList(any())).called(2);
+        verify(() => mockGetPokemonList(any())).called(1);
       },
-      seed: () => const PokemonListLoaded(
-        pokemonList: tPokemonList,
-        hasReachedMax: true,
-      ),
     );
 
     blocTest<PokemonListBloc, PokemonListState>(

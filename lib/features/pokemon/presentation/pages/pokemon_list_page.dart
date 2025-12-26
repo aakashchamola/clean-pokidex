@@ -5,10 +5,11 @@ import '../../../../core/di/injection_container.dart';
 import '../bloc/pokemon_list/pokemon_list_bloc.dart';
 import '../bloc/pokemon_list/pokemon_list_event.dart';
 import '../bloc/pokemon_list/pokemon_list_state.dart';
-import '../widgets/pokemon_card.dart';
-import '../widgets/loading_widget.dart';
-import '../widgets/error_widget.dart';
 import '../widgets/empty_state_widget.dart';
+import '../widgets/error_widget.dart';
+import '../widgets/loading_widget.dart';
+import '../widgets/pokemon_card.dart';
+import 'favorites_page.dart';
 import 'pokemon_detail_page.dart';
 
 /// Pokemon List Page with infinite scroll and pull-to-refresh
@@ -62,7 +63,22 @@ class _PokemonListViewState extends State<PokemonListView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pokédex'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Pokédex'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FavoritesPage()),
+              );
+            },
+            tooltip: 'View Favorites',
+          ),
+        ],
+      ),
       body: BlocBuilder<PokemonListBloc, PokemonListState>(
         builder: (context, state) {
           if (state is PokemonListLoading) {

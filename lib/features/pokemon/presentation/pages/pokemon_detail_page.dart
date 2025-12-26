@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
+import '../bloc/favorites/favorites_bloc.dart';
+import '../bloc/favorites/favorites_event.dart';
+import '../bloc/favorites/favorites_state.dart';
 import '../bloc/pokemon_detail/pokemon_detail_bloc.dart';
 import '../bloc/pokemon_detail/pokemon_detail_event.dart';
 import '../bloc/pokemon_detail/pokemon_detail_state.dart';
-import '../widgets/loading_widget.dart';
 import '../widgets/error_widget.dart';
+import '../widgets/loading_widget.dart';
 
 /// Pokemon Detail Page showing detailed information
 class PokemonDetailPage extends StatelessWidget {
@@ -16,9 +19,16 @@ class PokemonDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          sl<PokemonDetailBloc>()..add(GetPokemonDetailEvent(pokemonName)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              sl<PokemonDetailBloc>()..add(GetPokemonDetailEvent(pokemonName)),
+        ),
+        BlocProvider(
+          create: (_) => sl<FavoritesBloc>()..add(const LoadFavoritesEvent()),
+        ),
+      ],
       child: PokemonDetailView(pokemonName: pokemonName),
     );
   }
@@ -33,6 +43,33 @@ class PokemonDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(pokemonName.toUpperCase())),
+      floatingActionButton: BlocBuilder<PokemonDetailBloc, PokemonDetailState>(
+        builder: (context, detailState) {
+          if (detailState is! PokemonDetailLoaded) {
+            return const SizedBox.shrink();
+          }
+
+          return BlocBuilder<FavoritesBloc, FavoritesState>(
+            builder: (context, favState) {
+              final isFavorite =
+                  favState is FavoritesLoaded &&
+                  favState.isFavorite(detailState.pokemon.id);
+
+              return FloatingActionButton(
+                onPressed: () {
+                  context.read<FavoritesBloc>().add(
+                    ToggleFavoriteEvent(detailState.pokemon.id),
+                  );
+                },
+                child: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.red : null,
+                ),
+              );
+            },
+          );
+        },
+      ),
       body: BlocBuilder<PokemonDetailBloc, PokemonDetailState>(
         builder: (context, state) {
           if (state is PokemonDetailLoading) {
@@ -59,7 +96,7 @@ class PokemonDetailView extends StatelessWidget {
                 children: [
                   // Header with sprite
                   Container(
-                    height: 250,
+                    height: 400,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -76,11 +113,13 @@ class PokemonDetailView extends StatelessWidget {
                         if (pokemon.frontDefaultSprite != null)
                           Image.network(
                             pokemon.frontDefaultSprite!,
-                            height: 150,
-                            width: 150,
+                            height: 280,
+                            width: 280,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.medium,
                             errorBuilder: (context, error, stackTrace) => Icon(
                               Icons.image_not_supported,
-                              size: 100,
+                              size: 200,
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurface.withValues(alpha: 0.3),
@@ -89,7 +128,7 @@ class PokemonDetailView extends StatelessWidget {
                         else
                           Icon(
                             Icons.catching_pokemon,
-                            size: 100,
+                            size: 200,
                             color: Theme.of(context).colorScheme.primary,
                           ),
                         const SizedBox(height: 16),

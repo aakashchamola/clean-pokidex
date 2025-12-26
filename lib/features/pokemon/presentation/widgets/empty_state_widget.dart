@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 class EmptyStateWidget extends StatelessWidget {
   final String message;
   final IconData icon;
+  final String? subtitle;
 
   const EmptyStateWidget({
     super.key,
     this.message = 'No Pokémon found',
     this.icon = Icons.search_off,
+    this.subtitle,
   });
 
   @override
@@ -33,6 +35,18 @@ class EmptyStateWidget extends StatelessWidget {
               ).colorScheme.onSurface.withValues(alpha: 0.5),
             ),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.4),
+              ),
+            ),
+          ],
         ],
       ),
     );
