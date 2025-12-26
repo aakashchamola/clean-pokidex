@@ -1,0 +1,20 @@
+{
+  "id": 25,
+  "name": "pikachu",
+  "base_experience": 112,
+  "abilities": [
+    {
+      "ability": {
+        "name": "static"
+      }
+    },
+    {
+      "ability": {
+        "name": "lightning-rod"
+      }
+    }
+  ],
+  "sprites": {
+    "front_default": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+  }
+}
