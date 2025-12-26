@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clean_pokidex/features/pokemon/data/models/pokemon_model.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'dart:io';
 
 void main() {
@@ -15,7 +15,7 @@ void main() {
   );
 
   test('should be a subclass of Pokemon entity', () {
-    expect(tPokemonModel, isA<Pokemon>());
+    expect(tPokemonModel, isA<PokemonEntity>());
   });
 
   group('fromJson', () {

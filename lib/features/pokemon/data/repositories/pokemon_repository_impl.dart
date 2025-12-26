@@ -1,9 +1,11 @@
+import 'package:clean_pokidex/core/constants.dart';
+import 'package:clean_pokidex/core/network/network_info.dart';
 import 'package:dartz/dartz.dart';
 import 'package:clean_pokidex/core/error/exceptions.dart';
 import 'package:clean_pokidex/core/error/failures.dart';
 import 'package:clean_pokidex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import 'package:clean_pokidex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'package:clean_pokidex/features/pokemon/domain/repositories/pokemon_repository.dart';
 
 /// Implementation of PokemonRepository
@@ -11,14 +13,18 @@ import 'package:clean_pokidex/features/pokemon/domain/repositories/pokemon_repos
 class PokemonRepositoryImpl implements PokemonRepository {
   final PokemonRemoteDataSource remoteDataSource;
   final PokemonLocalDataSource localDataSource;
+  final NetworkInfo networkInfo;
 
   PokemonRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
+    required this.networkInfo,
   });
 
+  Duration cacheValidityDuration() => AppConstants.cacheValidity;
+
   @override
-  Future<Either<Failure, List<Pokemon>>> getPokemonList({
+  Future<Either<Failure, List<PokemonEntity>>> getPokemonList({
     int limit = 20,
     int offset = 0,
   }) async {
@@ -51,15 +57,22 @@ class PokemonRepositoryImpl implements PokemonRepository {
   }
 
   @override
-  Future<Either<Failure, Pokemon>> getPokemonDetail(String name) async {
+  Future<Either<Failure, PokemonEntity>> getPokemonDetail(
+    String name, {
+    bool forceRefresh = false,
+  }) async {
     try {
-      // Try to fetch from remote API
-      final remotePokemon = await remoteDataSource.fetchPokemonDetail(name);
-
-      // Cache the result
-      await localDataSource.cachePokemonDetail(remotePokemon);
-
-      return Right(remotePokemon);
+      if (forceRefresh) {
+        return await _getFromRemoteAndCache(name);
+      }
+      if (localDataSource.isCacheFresh(name, cacheValidityDuration())) {
+        final cachedPokemon = await localDataSource.getCachedPokemonDetail(
+          name,
+        );
+        return Right(cachedPokemon);
+      } else {
+        return await _getFromRemoteAndCache(name);
+      }
     } on ServerException {
       // If remote fails, try cache
       try {
@@ -77,8 +90,42 @@ class PokemonRepositoryImpl implements PokemonRepository {
     }
   }
 
+  // Helper method to fetch from API and cache
+  Future<Either<Failure, PokemonEntity>> _getFromRemoteAndCache(
+    String name,
+  ) async {
+    if (await networkInfo.isConnected) {
+      try {
+        final pokemon = await remoteDataSource.fetchPokemonDetail(name);
+
+        // Cache the result
+        await localDataSource.cachePokemonDetail(pokemon);
+
+        return Right(pokemon);
+      } on ServerException {
+        // API failed, try cache as fallback (even if stale)
+        return _tryStaleCache(name);
+      }
+    } else {
+      // Offline, use whatever cache we have
+      return _tryStaleCache(name);
+    }
+  }
+
+  // Helper method to use stale cache as last resort
+  Future<Either<Failure, PokemonEntity>> _tryStaleCache(String name) async {
+    try {
+      final cachedPokemon = await localDataSource.getCachedPokemonDetail(name);
+      return Right(cachedPokemon);
+    } on CacheException {
+      return Left(CacheFailure());
+    }
+  }
+
   @override
-  Future<Either<Failure, List<Pokemon>>> searchPokemon(String query) async {
+  Future<Either<Failure, List<PokemonEntity>>> searchPokemon(
+    String query,
+  ) async {
     // For search, we'll just try to get detail for the exact name
     // In a real app, you might want more sophisticated search
     final result = await getPokemonDetail(query.toLowerCase());
@@ -127,7 +174,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
   }
 
   @override
-  Future<Either<Failure, List<Pokemon>>> getFavorites() async {
+  Future<Either<Failure, List<PokemonEntity>>> getFavorites() async {
     try {
       final favorites = await localDataSource.getFavorites();
       return Right(favorites);

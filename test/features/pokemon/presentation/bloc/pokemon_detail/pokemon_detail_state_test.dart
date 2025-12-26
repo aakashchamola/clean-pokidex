@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clean_pokidex/features/pokemon/presentation/bloc/pokemon_detail/pokemon_detail_state.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 
 void main() {
   group('PokemonDetailState', () {
-    const tPokemon = Pokemon(
+    const tPokemon = PokemonEntity(
       id: 25,
       name: 'pikachu',
       abilities: ['static', 'lightning-rod'],
@@ -55,7 +55,7 @@ void main() {
         const state1 = PokemonDetailLoaded(tPokemon);
         const state2 = PokemonDetailLoaded(tPokemon);
         const state3 = PokemonDetailLoaded(
-          Pokemon(
+          PokemonEntity(
             id: 1,
             name: 'bulbasaur',
             abilities: ['overgrow'],

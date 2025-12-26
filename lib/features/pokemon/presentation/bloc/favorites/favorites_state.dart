@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../domain/entities/pokemon.dart';
+import '../../../domain/entities/pokemon_entity.dart';
 
 /// Base class for all Favorites states
 abstract class FavoritesState extends Equatable {
@@ -22,7 +22,7 @@ class FavoritesLoading extends FavoritesState {
 
 /// Favorites loaded successfully with list and IDs
 class FavoritesLoaded extends FavoritesState {
-  final List<Pokemon> favorites;
+  final List<PokemonEntity> favorites;
   final Set<int> favoriteIds; // For quick lookup
 
   const FavoritesLoaded({required this.favorites, required this.favoriteIds});
@@ -34,7 +34,10 @@ class FavoritesLoaded extends FavoritesState {
   bool isFavorite(int pokemonId) => favoriteIds.contains(pokemonId);
 
   /// Create a copy with updated favorites
-  FavoritesLoaded copyWith({List<Pokemon>? favorites, Set<int>? favoriteIds}) {
+  FavoritesLoaded copyWith({
+    List<PokemonEntity>? favorites,
+    Set<int>? favoriteIds,
+  }) {
     return FavoritesLoaded(
       favorites: favorites ?? this.favorites,
       favoriteIds: favoriteIds ?? this.favoriteIds,

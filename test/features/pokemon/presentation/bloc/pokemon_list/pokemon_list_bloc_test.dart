@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:dartz/dartz.dart';
 import 'package:clean_pokidex/core/error/failures.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'package:clean_pokidex/features/pokemon/domain/usecases/get_pokemon_list.dart';
 import 'package:clean_pokidex/features/pokemon/presentation/bloc/pokemon_list/pokemon_list_bloc.dart';
 import 'package:clean_pokidex/features/pokemon/presentation/bloc/pokemon_list/pokemon_list_event.dart';
@@ -15,14 +15,14 @@ void main() {
   late PokemonListBloc bloc;
   late MockGetPokemonList mockGetPokemonList;
 
-  const tPokemon1 = Pokemon(
+  const tPokemon1 = PokemonEntity(
     id: 1,
     name: 'bulbasaur',
     abilities: ['overgrow'],
     baseExperience: 64,
   );
 
-  const tPokemon2 = Pokemon(
+  const tPokemon2 = PokemonEntity(
     id: 2,
     name: 'ivysaur',
     abilities: ['overgrow'],
@@ -166,14 +166,14 @@ void main() {
   });
 
   group('LoadMorePokemonEvent', () {
-    const tPokemon3 = Pokemon(
+    const tPokemon3 = PokemonEntity(
       id: 3,
       name: 'venusaur',
       abilities: ['overgrow'],
       baseExperience: 236,
     );
 
-    const tPokemon4 = Pokemon(
+    const tPokemon4 = PokemonEntity(
       id: 4,
       name: 'charmander',
       abilities: ['blaze'],

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../../domain/entities/pokemon.dart';
+import '../../../domain/entities/pokemon_entity.dart';
 
 /// Base class for all Pokemon Detail states
 abstract class PokemonDetailState extends Equatable {
@@ -17,7 +17,7 @@ class PokemonDetailLoading extends PokemonDetailState {}
 
 /// Successfully loaded state with Pokemon details
 class PokemonDetailLoaded extends PokemonDetailState {
-  final Pokemon pokemon;
+  final PokemonEntity pokemon;
 
   const PokemonDetailLoaded(this.pokemon);
 

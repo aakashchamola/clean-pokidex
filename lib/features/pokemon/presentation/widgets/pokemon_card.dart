@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/pokemon.dart';
+import '../../domain/entities/pokemon_entity.dart';
 
 /// Reusable Pokemon Card widget
 /// Displays Pokemon info in a card format
 class PokemonCard extends StatelessWidget {
-  final Pokemon pokemon;
+  final PokemonEntity pokemon;
   final VoidCallback onTap;
 
   const PokemonCard({super.key, required this.pokemon, required this.onTap});

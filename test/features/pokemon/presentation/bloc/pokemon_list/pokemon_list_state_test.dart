@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clean_pokidex/features/pokemon/presentation/bloc/pokemon_list/pokemon_list_state.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 
 void main() {
   group('PokemonListState', () {
-    const tPokemon1 = Pokemon(
+    const tPokemon1 = PokemonEntity(
       id: 1,
       name: 'bulbasaur',
       abilities: ['overgrow'],
       baseExperience: 64,
     );
 
-    const tPokemon2 = Pokemon(
+    const tPokemon2 = PokemonEntity(
       id: 2,
       name: 'ivysaur',
       abilities: ['overgrow'],

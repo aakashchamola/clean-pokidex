@@ -17,3 +17,12 @@ class GetPokemonDetailEvent extends PokemonDetailEvent {
   @override
   List<Object?> get props => [name];
 }
+
+class RefreshPokemonDetailEvent extends PokemonDetailEvent {
+  final String name;
+
+  const RefreshPokemonDetailEvent(this.name);
+
+  @override
+  List<Object?> get props => [name];
+}

@@ -11,6 +11,7 @@ class PokemonDetailBloc extends Bloc<PokemonDetailEvent, PokemonDetailState> {
   PokemonDetailBloc({required this.getPokemonDetail})
     : super(PokemonDetailInitial()) {
     on<GetPokemonDetailEvent>(_onGetPokemonDetail);
+    on<RefreshPokemonDetailEvent>(_onRefreshPokemonDetail);
   }
 
   /// Handle getting Pokemon details
@@ -21,6 +22,20 @@ class PokemonDetailBloc extends Bloc<PokemonDetailEvent, PokemonDetailState> {
     emit(PokemonDetailLoading());
 
     final result = await getPokemonDetail(event.name);
+
+    result.fold(
+      (failure) => emit(PokemonDetailError(_mapFailureToMessage(failure))),
+      (pokemon) => emit(PokemonDetailLoaded(pokemon)),
+    );
+  }
+
+  Future<void> _onRefreshPokemonDetail(
+    RefreshPokemonDetailEvent event,
+    Emitter<PokemonDetailState> emit,
+  ) async {
+    emit(PokemonDetailLoading());
+
+    final result = await getPokemonDetail(event.name, forceRefresh: true);
 
     result.fold(
       (failure) => emit(PokemonDetailError(_mapFailureToMessage(failure))),

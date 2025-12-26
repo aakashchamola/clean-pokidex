@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:dartz/dartz.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'package:clean_pokidex/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:clean_pokidex/features/pokemon/domain/usecases/get_pokemon_detail.dart';
 
@@ -17,7 +17,7 @@ void main() {
     usecase = GetPokemonDetail(mockRepository);
   });
 
-  const tPokemon = Pokemon(
+  const tPokemon = PokemonEntity(
     id: 25,
     name: 'pikachu',
     abilities: ['static', 'lightning-rod'],

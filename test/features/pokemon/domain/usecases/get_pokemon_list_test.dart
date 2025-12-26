@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:dartz/dartz.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'package:clean_pokidex/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:clean_pokidex/features/pokemon/domain/usecases/get_pokemon_list.dart';
 
@@ -19,13 +19,13 @@ void main() {
 
   // Test data
   final tPokemonList = [
-    const Pokemon(
+    const PokemonEntity(
       id: 1,
       name: 'bulbasaur',
       abilities: ['overgrow', 'chlorophyll'],
       baseExperience: 64,
     ),
-    const Pokemon(
+    const PokemonEntity(
       id: 2,
       name: 'ivysaur',
       abilities: ['overgrow', 'chlorophyll'],

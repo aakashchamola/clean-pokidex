@@ -18,16 +18,20 @@ abstract class PokemonLocalDataSource {
   Future<bool> isFavorite(int pokemonId);
   Future<List<int>> getFavoriteIds();
   Future<List<PokemonModel>> getFavorites();
+
+  bool isCacheFresh(String name, Duration maxAge);
 }
 
 /// Implementation using Hive with type-safe boxes
 class PokemonLocalDataSourceImpl implements PokemonLocalDataSource {
   final Box<PokemonModel> pokemonBox;
   final Box<int> favoritesBox;
+  final Box<DateTime> cacheMetadataBox;
 
   PokemonLocalDataSourceImpl({
     required this.pokemonBox,
     required this.favoritesBox,
+    required this.cacheMetadataBox,
   });
 
   // ============ Cache Operations ============
@@ -61,6 +65,10 @@ class PokemonLocalDataSourceImpl implements PokemonLocalDataSource {
   Future<void> cachePokemonDetail(PokemonModel pokemon) async {
     try {
       await pokemonBox.put(pokemon.name, pokemon);
+      await cacheMetadataBox.put(
+        'pokemon_${pokemon.id}_timestamp',
+        DateTime.now(),
+      );
     } catch (e) {
       throw CacheException();
     }
@@ -79,6 +87,24 @@ class PokemonLocalDataSourceImpl implements PokemonLocalDataSource {
     }
   }
 
+  @override
+  bool isCacheFresh(String name, Duration maxAge) {
+    try {
+      // Get timestamp
+      final timestamp = cacheMetadataBox.get('pokemon_${name}_timestamp');
+
+      // No timestamp = no cache
+      if (timestamp == null) return false;
+
+      // Calculate age
+      final age = DateTime.now().difference(timestamp);
+
+      // Check if still fresh
+      return age < maxAge;
+    } catch (e) {
+      return false; // On error, consider cache stale
+    }
+  }
   // ============ Favorites Operations ============
 
   @override

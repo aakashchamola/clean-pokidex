@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:dartz/dartz.dart';
 import 'package:clean_pokidex/core/error/failures.dart';
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'package:clean_pokidex/features/pokemon/domain/usecases/get_pokemon_detail.dart';
 import 'package:clean_pokidex/features/pokemon/presentation/bloc/pokemon_detail/pokemon_detail_bloc.dart';
 import 'package:clean_pokidex/features/pokemon/presentation/bloc/pokemon_detail/pokemon_detail_event.dart';
@@ -16,7 +16,7 @@ void main() {
   late MockGetPokemonDetail mockGetPokemonDetail;
 
   const tPokemonName = 'pikachu';
-  const tPokemon = Pokemon(
+  const tPokemon = PokemonEntity(
     id: 25,
     name: 'pikachu',
     abilities: ['static', 'lightning-rod'],
@@ -106,7 +106,7 @@ void main() {
     blocTest<PokemonDetailBloc, PokemonDetailState>(
       'should handle different Pokemon names correctly',
       build: () {
-        const bulbasaur = Pokemon(
+        const bulbasaur = PokemonEntity(
           id: 1,
           name: 'bulbasaur',
           abilities: ['overgrow'],
@@ -121,7 +121,7 @@ void main() {
       expect: () => [
         PokemonDetailLoading(),
         const PokemonDetailLoaded(
-          Pokemon(
+          PokemonEntity(
             id: 1,
             name: 'bulbasaur',
             abilities: ['overgrow'],

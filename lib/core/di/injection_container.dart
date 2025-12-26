@@ -1,3 +1,4 @@
+import 'package:clean_pokidex/core/constants.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
@@ -48,18 +49,31 @@ Future<void> init() async {
 
   // Repository
   sl.registerLazySingleton<PokemonRepository>(
-    () => PokemonRepositoryImpl(remoteDataSource: sl(), localDataSource: sl()),
+    () => PokemonRepositoryImpl(
+      remoteDataSource: sl(),
+      localDataSource: sl(),
+      networkInfo: sl(),
+    ),
   );
 
   // Data Sources
+  final pokemonBox = Hive.box<PokemonModel>(AppConstants.pokemonCacheBox);
+  final favoritesBox = Hive.box<int>(AppConstants.favoritesBox);
+  final metadataBox = Hive.box<DateTime>(AppConstants.cacheMetadataBox);
+
+  sl.registerLazySingleton<Box<PokemonModel>>(() => pokemonBox);
+  sl.registerLazySingleton<Box<int>>(() => favoritesBox);
+  sl.registerLazySingleton<Box<DateTime>>(() => metadataBox);
+
   sl.registerLazySingleton<PokemonRemoteDataSource>(
     () => PokemonRemoteDataSourceImpl(client: sl()),
   );
 
   sl.registerLazySingleton<PokemonLocalDataSource>(
     () => PokemonLocalDataSourceImpl(
-      pokemonBox: Hive.box<PokemonModel>('pokemon_cache'),
-      favoritesBox: Hive.box<int>('favorites'),
+      pokemonBox: pokemonBox,
+      favoritesBox: favoritesBox,
+      cacheMetadataBox: metadataBox,
     ),
   );
 
@@ -68,7 +82,7 @@ Future<void> init() async {
   sl.registerLazySingleton<NetworkClient>(
     () => DioNetworkClient(
       dio: sl(),
-      baseUrl: 'https://pokeapi.co/api/v2',
+      baseUrl: AppConstants.apiBaseUrl,
       connectTimeout: 5000,
       receiveTimeout: 3000,
     ),
@@ -76,6 +90,4 @@ Future<void> init() async {
 
   // Dio instance
   sl.registerLazySingleton(() => Dio());
-
-  // Note: Hive is initialized in main.dart before calling init()
 }

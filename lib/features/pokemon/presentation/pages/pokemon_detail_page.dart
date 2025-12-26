@@ -90,115 +90,127 @@ class PokemonDetailView extends StatelessWidget {
           if (state is PokemonDetailLoaded) {
             final pokemon = state.pokemon;
 
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Header with sprite
-                  Container(
-                    height: 400,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Theme.of(context).colorScheme.primaryContainer,
-                          Theme.of(context).colorScheme.surface,
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<PokemonDetailBloc>().add(
+                  GetPokemonDetailEvent(pokemonName),
+                );
+                await context.read<PokemonDetailBloc>().stream.firstWhere(
+                  (state) => state is! PokemonDetailLoading,
+                );
+              },
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Header with sprite
+                    Container(
+                      height: 400,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Theme.of(context).colorScheme.primaryContainer,
+                            Theme.of(context).colorScheme.surface,
+                          ],
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (pokemon.frontDefaultSprite != null)
+                            Image.network(
+                              pokemon.frontDefaultSprite!,
+                              height: 280,
+                              width: 280,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.medium,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Icon(
+                                    Icons.image_not_supported,
+                                    size: 200,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.3),
+                                  ),
+                            )
+                          else
+                            Icon(
+                              Icons.catching_pokemon,
+                              size: 200,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          const SizedBox(height: 16),
+                          Text(
+                            '#${pokemon.id.toString().padLeft(3, '0')}',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
                         ],
                       ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (pokemon.frontDefaultSprite != null)
-                          Image.network(
-                            pokemon.frontDefaultSprite!,
-                            height: 280,
-                            width: 280,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.medium,
-                            errorBuilder: (context, error, stackTrace) => Icon(
-                              Icons.image_not_supported,
-                              size: 200,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withValues(alpha: 0.3),
-                            ),
-                          )
-                        else
-                          Icon(
-                            Icons.catching_pokemon,
-                            size: 200,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        const SizedBox(height: 16),
-                        Text(
-                          '#${pokemon.id.toString().padLeft(3, '0')}',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
 
-                  // Details Section
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Abilities Section
-                        _buildSection(
-                          context,
-                          title: 'Abilities',
-                          icon: Icons.flash_on,
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: pokemon.abilities
-                                .map(
-                                  (ability) => Chip(
-                                    label: Text(ability),
+                    // Details Section
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Abilities Section
+                          _buildSection(
+                            context,
+                            title: 'Abilities',
+                            icon: Icons.flash_on,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: pokemon.abilities
+                                  .map(
+                                    (ability) => Chip(
+                                      label: Text(ability),
+                                      backgroundColor: Theme.of(
+                                        context,
+                                      ).colorScheme.secondaryContainer,
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Stats Section
+                          _buildSection(
+                            context,
+                            title: 'Base Experience',
+                            icon: Icons.star,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: LinearProgressIndicator(
+                                    value: pokemon.baseExperience / 600,
+                                    minHeight: 10,
                                     backgroundColor: Theme.of(
                                       context,
-                                    ).colorScheme.secondaryContainer,
+                                    ).colorScheme.surfaceContainerHighest,
                                   ),
-                                )
-                                .toList(),
-                          ),
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        // Stats Section
-                        _buildSection(
-                          context,
-                          title: 'Base Experience',
-                          icon: Icons.star,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: LinearProgressIndicator(
-                                  value: pokemon.baseExperience / 600,
-                                  minHeight: 10,
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerHighest,
                                 ),
-                              ),
-                              const SizedBox(width: 16),
-                              Text(
-                                '${pokemon.baseExperience}',
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.bold),
-                              ),
-                            ],
+                                const SizedBox(width: 16),
+                                Text(
+                                  '${pokemon.baseExperience}',
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           }

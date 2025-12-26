@@ -15,9 +15,10 @@ void main() async {
   // Register Hive adapters
   Hive.registerAdapter(PokemonModelAdapter());
 
-  // Open Hive boxes
-  await Hive.openBox<PokemonModel>('pokemon_cache');
-  await Hive.openBox<int>('favorites');
+  // // Open Hive boxes
+  // await Hive.openBox<PokemonModel>('pokemon_cache');
+  // await Hive.openBox<DateTime>('cache_metadata');
+  // await Hive.openBox<int>('favorites');
 
   // Initialize dependency injection
   await di.init();

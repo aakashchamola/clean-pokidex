@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../../domain/entities/pokemon.dart';
+import '../../../domain/entities/pokemon_entity.dart';
 
 /// Base class for all Pokemon List states
 abstract class PokemonListState extends Equatable {
@@ -17,7 +17,7 @@ class PokemonListLoading extends PokemonListState {}
 
 /// Successfully loaded state with Pokemon list
 class PokemonListLoaded extends PokemonListState {
-  final List<Pokemon> pokemonList;
+  final List<PokemonEntity> pokemonList;
   final bool hasReachedMax;
 
   const PokemonListLoaded({
@@ -30,7 +30,7 @@ class PokemonListLoaded extends PokemonListState {
 
   /// Create a copy with updated fields
   PokemonListLoaded copyWith({
-    List<Pokemon>? pokemonList,
+    List<PokemonEntity>? pokemonList,
     bool? hasReachedMax,
   }) {
     return PokemonListLoaded(
@@ -42,7 +42,7 @@ class PokemonListLoaded extends PokemonListState {
 
 /// Loading more state when fetching additional pages
 class PokemonListLoadingMore extends PokemonListState {
-  final List<Pokemon> currentList;
+  final List<PokemonEntity> currentList;
 
   const PokemonListLoadingMore(this.currentList);
 

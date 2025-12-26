@@ -1,11 +1,11 @@
-import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:clean_pokidex/features/pokemon/domain/entities/pokemon_entity.dart';
 import 'package:hive/hive.dart';
 
 part 'pokemon_model.g.dart';
 
 /// PokemonModel - Extends Pokemon entity and adds JSON parsing + Hive support
 @HiveType(typeId: 0)
-class PokemonModel extends Pokemon {
+class PokemonModel extends PokemonEntity {
   @HiveField(0)
   @override
   final int id;

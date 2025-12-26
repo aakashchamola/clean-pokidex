@@ -1,3 +1,4 @@
+import 'package:clean_pokidex/core/network/network_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:clean_pokidex/core/error/exceptions.dart';
@@ -11,10 +12,13 @@ class MockRemoteDataSource extends Mock implements PokemonRemoteDataSource {}
 
 class MockLocalDataSource extends Mock implements PokemonLocalDataSource {}
 
+class MockNetworkInfo extends Mock implements NetworkInfo {}
+
 void main() {
   late PokemonRepositoryImpl repository;
   late MockRemoteDataSource mockRemoteDataSource;
   late MockLocalDataSource mockLocalDataSource;
+  late NetworkInfo mockNetworkInfo;
 
   setUpAll(() {
     registerFallbackValue(
@@ -30,9 +34,11 @@ void main() {
   setUp(() {
     mockRemoteDataSource = MockRemoteDataSource();
     mockLocalDataSource = MockLocalDataSource();
+    mockNetworkInfo = MockNetworkInfo();
     repository = PokemonRepositoryImpl(
       remoteDataSource: mockRemoteDataSource,
       localDataSource: mockLocalDataSource,
+      networkInfo: mockNetworkInfo,
     );
   });
 
